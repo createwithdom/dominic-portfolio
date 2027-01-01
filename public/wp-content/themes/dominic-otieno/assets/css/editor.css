@@ -1,0 +1,4 @@
+/* Makes the block editor look like the site. */
+@font-face { font-family: Raleway; src: url("../fonts/raleway-latin.woff2") format("woff2"); font-weight: 100 900; }
+body { font: 500 18px/1.6 Raleway, sans-serif; color: #110f0d; font-feature-settings: "lnum"; }
+h1, h2, h3 { font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
