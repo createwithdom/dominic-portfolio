@@ -1,0 +1,16 @@
+# WordPress itself, uploads and the database settings stay out of Git.
+# Only our own theme is tracked.
+/public/*
+!/public/wp-content/
+/public/wp-content/*
+!/public/wp-content/themes/
+/public/wp-content/themes/*
+!/public/wp-content/themes/dominic-otieno/
+
+# Secrets, backups and system files
+.env*
+*.sql
+*.sql.gz
+*.log
+.DS_Store
+node_modules/
