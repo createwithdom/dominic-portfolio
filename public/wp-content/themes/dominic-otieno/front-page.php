@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 get_header();
-foreach ( array( 'hero', 'work', 'services', 'experience', 'contact' ) as $section ) {
+foreach ( array( 'lens', 'overview', 'career', 'skills', 'work', 'about', 'contact' ) as $section ) {
 	get_template_part( 'template-parts/' . $section );
 }
 get_footer();

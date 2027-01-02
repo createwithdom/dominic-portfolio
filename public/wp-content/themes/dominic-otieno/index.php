@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 $title = is_home() ? __( 'Articles', 'dominic-otieno' ) : ( is_search() ? __( 'Search results', 'dominic-otieno' ) : wp_strip_all_tags( get_the_archive_title() ) );
 ?>
-<section class="wrap page">
+<section class="page">
 	<h1><?php echo esc_html( $title ); ?></h1>
 	<?php if ( have_posts() ) : ?>
 		<?php while ( have_posts() ) : the_post(); ?>

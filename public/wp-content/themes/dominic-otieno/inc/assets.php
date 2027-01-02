@@ -28,10 +28,9 @@ add_filter( 'should_load_separate_core_block_assets', '__return_true' );
 
 add_action( 'wp_head', function () {
 	printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/raleway-latin.woff2' ) ) );
-	// Play the homepage introduction once per visit, not every time someone returns to the page.
-	if ( is_front_page() ) {
-		echo "<script>try{if(sessionStorage.getItem('intro'))document.documentElement.classList.add('intro-seen');sessionStorage.setItem('intro','1')}catch(e){}</script>\n";
-	}
+	// Runs before the page is drawn: applies the saved theme so dark mode never flashes white,
+	// and plays the homepage introduction only once per visit.
+	echo "<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;if(sessionStorage.getItem('intro'))d.classList.add('intro-seen');sessionStorage.setItem('intro','1')}catch(e){}})(document.documentElement)</script>\n";
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( get_theme_file_uri( 'assets/img/mark.svg' ) ) );
 	}

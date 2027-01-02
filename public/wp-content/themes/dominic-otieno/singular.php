@@ -5,7 +5,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<article class="wrap page">
+	<article class="page">
 		<h1><?php the_title(); ?></h1>
 		<?php if ( is_singular( 'post' ) ) : ?>
 			<p class="page__date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
