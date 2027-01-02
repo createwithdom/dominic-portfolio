@@ -68,6 +68,7 @@ Lower Order numbers appear first. Give each project a featured image, ideally 12
 | `inc/contact.php` | Contact form, spam checks and saved messages |
 | `inc/question.php` | The quick question in the form. Add your own here |
 | `inc/availability.php` | The “Employ me” switch |
+| `inc/updates.php` | Shows new GitHub releases under Dashboard > Updates |
 | `inc/mail.php` | Sends email through your mailbox once `wp-config.php` has its details |
 | `inc/seo.php` | Descriptions, sharing tags and structured data |
 | `assets/css/main.css` | All styles. Colours for both themes are in section 1 and motion is in section 12 |

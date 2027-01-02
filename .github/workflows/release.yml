@@ -1,0 +1,46 @@
+# Builds a new version of the theme whenever a change to it reaches main.
+# The live site then offers it under Dashboard > Updates.
+# The first two numbers come from "Version" in style.css. The last one goes up by itself.
+name: Release theme
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/wp-content/themes/dominic-otieno/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check every PHP file for mistakes
+        run: find public/wp-content/themes/dominic-otieno -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Number and pack the theme
+        id: pack
+        env:
+          RUN: ${{ github.run_number }}
+        run: |
+          cd public/wp-content/themes
+          base=$(sed -n 's/^Version: \([0-9]*\.[0-9]*\).*/\1/p' dominic-otieno/style.css)
+          version="$base.$RUN"
+          sed -i "s/^Version: .*/Version: $version/" dominic-otieno/style.css
+          zip -qr "$GITHUB_WORKSPACE/dominic-otieno.zip" dominic-otieno
+          echo "{\"version\":\"$version\"}" > "$GITHUB_WORKSPACE/version.json"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: gh release create "v$VERSION" dominic-otieno.zip version.json --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes --latest

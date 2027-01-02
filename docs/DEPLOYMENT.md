@@ -7,7 +7,7 @@ You need: your domain login, your cPanel login and the local site running with `
 ## 1. Point the domain at your hosting
 
 1. In cPanel, open **Domains > Create A New Domain**, enter `dominic.co.ke` and note the **Document Root** it shows. If this domain is the main one on the account, the folder is `public_html` and you can skip this.
-2. Where you bought the domain, set its nameservers to the ones your host gave you.
+2. Where you bought the domain, set its nameservers to the ones your host gave you. In January 2027 they were already set to `cs11.hpcnoc.com` and `cs12.hpcnoc.com`.
 3. Wait for it to take effect, from a few minutes to 48 hours. Check with:
 
 ```bash
@@ -106,7 +106,7 @@ To change the address that receives messages, go to **Appearance > Customize > P
 - Open `https://dominic.co.ke/?for=marketing`.
 - Run Lighthouse on the live address, and update the scores on the homepage if they differ.
 - Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://dominic.co.ke/wp-sitemap.xml`.
-- **Redirects** in cPanel: send `dom.mactechdesignhub.co.ke` to `https://dominic.co.ke` permanently (301).
+- In the cPanel account that holds `mactechdesignhub.co.ke` (a different server), use **Redirects** to send `dom.mactechdesignhub.co.ke` to `https://dominic.co.ke` permanently (301).
 - **Backup**: download a full backup, and repeat monthly and before updates.
 - If your host has a page cache, keep its lifetime under 12 hours so the form keeps working.
 - Delete `live.sql` and `live-files.zip` from your computer.
@@ -115,13 +115,22 @@ To change the address that receives messages, go to **Appearance > Customize > P
 
 Edit words, projects and settings on the live site only. Importing your local database again would erase live messages and edits.
 
-Theme changes still start locally, go through a pull request, and then reach the server in one of two ways:
+Theme changes start locally and reach the site through GitHub:
 
-- **By hand:** zip the `dominic-otieno` folder, then **Appearance > Themes > Add New > Upload Theme** and choose to replace the current version.
-- **From GitHub:** run the **Deploy theme** action. To set it up:
-  1. In cPanel, open **FTP Accounts** and create an account whose directory is exactly `…/wp-content/themes/dominic-otieno`. It then can’t touch anything else.
-  2. In GitHub, open **Settings > Secrets and variables > Actions** and add `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
-  3. Open **Actions > Deploy theme > Run workflow**.
+1. Push a branch, open a pull request and merge it.
+2. The **Release theme** action checks the code, gives it the next number and builds a release, usually in about a minute. See **Actions** and **Releases** on GitHub.
+3. WordPress checks twice a day and then shows the new version under **Dashboard > Updates**. Press **Check again** to see it straight away, then **Update Themes**.
+
+To have WordPress install new versions without you, open **Appearance > Themes > Dominic Otieno** and press **Enable auto-updates**.
+
+To go back, download an older `dominic-otieno.zip` from **Releases** and upload it under **Appearance > Themes > Add New Theme > Upload Theme**. Turn auto-updates off first.
+
+Good to know:
+
+- Only code travels this way. Words, projects and settings live in the site’s database, so edit those in the live dashboard.
+- An update replaces the whole theme folder. Never edit theme files on the server.
+- The repository has to stay public, because WordPress downloads the release without a password.
+- Your local site never offers these updates, because Git manages the files there.
 
 ## If something goes wrong
 
@@ -132,4 +141,5 @@ Theme changes still start locally, go through a pull request, and then reach the
 | The homepage works but projects show “not found” | Save the permalinks again (step 7) |
 | A blank page or error 500 | PHP is older than 8.1, or a permission is wrong. Look in **Errors** in cPanel |
 | It sends you to `ddev.site` | The export was made without the address change. Repeat step 4 and import again |
+| No update appears | Check that the action finished with a green tick under **Actions**, then press **Check again** |
 | Import file too large | Compress `live.sql` to `.zip` and import that |
