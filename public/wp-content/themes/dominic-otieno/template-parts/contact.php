@@ -6,9 +6,9 @@ $notice  = $notices[ $result ] ?? '';
 $draft   = dominic_contact_draft();
 $phone   = dominic_setting( 'phone' );
 ?>
-<section class="contact" id="contact">
-	<div class="wrap contact__row">
-		<div class="contact__words" data-reveal>
+<section class="contact panel" id="contact">
+	<div class="contact__row">
+		<div class="contact__words">
 			<h2><?php echo esc_html( dominic_setting( 'contact_title' ) ); ?></h2>
 			<p><?php echo esc_html( dominic_setting( 'contact_text' ) ); ?></p>
 			<ul class="contact__links">
@@ -19,7 +19,7 @@ $phone   = dominic_setting( 'phone' );
 					<li><a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^0-9+]/', '', $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></li>
 				<?php endif; ?>
 				<?php if ( dominic_setting( 'whatsapp' ) ) : ?>
-					<li><a href="<?php echo esc_url( dominic_setting( 'whatsapp' ) ); ?>"><?php esc_html_e( 'Message me on WhatsApp', 'dominic-otieno' ); ?></a></li>
+					<li><a href="<?php echo esc_url( dominic_setting( 'whatsapp' ) ); ?>"<?php dominic_new_tab( dominic_setting( 'whatsapp' ) ); ?>><?php esc_html_e( 'Message me on WhatsApp', 'dominic-otieno' ); ?></a></li>
 				<?php endif; ?>
 			</ul>
 			<p><?php echo esc_html( dominic_setting( 'location' ) ); ?></p>

@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
-<section class="wrap page">
+<section class="page">
 	<h1><?php esc_html_e( 'Selected work', 'dominic-otieno' ); ?></h1>
 	<div class="projects">
 		<?php

@@ -46,24 +46,47 @@ function dominic_register_content_types(): void {
 	register_post_type( 'role', array(
 		'labels'    => dominic_labels( 'Experience', 'Experience' ),
 		'menu_icon' => 'dashicons-businessperson',
+		'supports'  => array( 'title', 'excerpt', 'page-attributes', 'revisions' ),
 	) + $homepage_only );
+
+	// One shared list of skills. The dashboard counts where each one is used,
+	// so the numbers come from your work and not from a guess.
+	register_taxonomy( 'skill', array( 'project', 'role' ), array(
+		'labels'            => array( 'name' => 'Skills', 'singular_name' => 'Skill', 'add_new_item' => 'Add skill', 'search_items' => 'Search skills' ),
+		'public'            => false,
+		'show_ui'           => true,
+		'show_in_rest'      => true,
+		'show_admin_column' => true,
+		'hierarchical'      => false,
+	) );
 }
 add_action( 'init', 'dominic_register_content_types' );
+
+/** The three kinds of work the whole dashboard is organised by. */
+function dominic_groups(): array {
+	return array( 'marketing' => 'Marketing', 'web' => 'Web development', 'it' => 'IT support' );
+}
 
 /** The extra fields each content type has. */
 function dominic_fields(): array {
 	return array(
 		'project' => array(
-			'project_role'   => array( 'My role', 'text', 'For example: Marketing strategist and copywriter' ),
-			'project_skills' => array( 'Skills and tools used', 'text', 'For example: Graphic design, SEO' ),
-			'project_url'    => array( 'Link to the live project', 'url', 'Leave empty if there is no public link' ),
+			'project_groups'  => array( 'Show this project to people hiring for', 'checks', '', dominic_groups() ),
+			'project_role'    => array( 'My role', 'text', 'For example: Designer and developer' ),
+			'project_skills'  => array( 'Short line under the title', 'text', 'For example: Website for a solar and electronics shop' ),
+			'project_numbers' => array( 'Numbers', 'textarea', 'One per line, as: number | what it means. For example: 40% | more enquiries in three months' ),
+			'project_url'     => array( 'Link to the live project', 'url', 'Leave empty if there is no public link' ),
+			'project_code'    => array( 'Link to the code', 'url', 'For example, a public GitHub repository' ),
 		),
 		'service' => array(
-			'service_half' => array( 'Which half does this belong to?', 'select', '', array( 'marketing' => 'The marketing half (red)', 'technical' => 'The technical half (blue)' ) ),
+			'service_group' => array( 'Which kind of work is this?', 'select', '', dominic_groups() ),
 		),
 		'role'    => array(
-			'role_title' => array( 'Job title or qualification', 'text', 'The title above is the company or school' ),
-			'role_dates' => array( 'Dates', 'text', 'For example: 2022 – present' ),
+			'role_title'  => array( 'Job title or qualification', 'text', 'The title above is the company or school' ),
+			'role_start'  => array( 'Started', 'month', '' ),
+			'role_end'    => array( 'Ended', 'month', 'Leave empty if this is current' ),
+			'role_groups' => array( 'Show this to people hiring for', 'checks', '', dominic_groups() ),
+			'role_result' => array( 'Main result', 'text', 'One line, with a number if you have one' ),
 		),
 	);
 }
@@ -85,6 +108,13 @@ function dominic_render_fields( WP_Post $post ): void {
 				printf( '<option value="%s"%s>%s</option>', esc_attr( $option ), selected( $value, $option, false ), esc_html( $label ) );
 			}
 			echo '</select>';
+		} elseif ( 'checks' === $field[1] ) {
+			printf( '<input type="hidden" name="%s[]" value="">', esc_attr( $key ) );
+			foreach ( $field[3] as $option => $label ) {
+				printf( '<label style="margin-right:16px"><input type="checkbox" name="%s[]" value="%s"%s> %s</label>', esc_attr( $key ), esc_attr( $option ), checked( in_array( $option, explode( ',', (string) $value ), true ), true, false ), esc_html( $label ) );
+			}
+		} elseif ( 'textarea' === $field[1] ) {
+			printf( '<textarea class="widefat" rows="4" id="%1$s" name="%1$s">%2$s</textarea>', esc_attr( $key ), esc_textarea( $value ) );
 		} else {
 			printf( '<input class="widefat" id="%1$s" name="%1$s" type="%2$s" value="%3$s">', esc_attr( $key ), esc_attr( $field[1] ), esc_attr( $value ) );
 		}
@@ -107,11 +137,21 @@ add_action( 'save_post', function ( int $post_id, WP_Post $post ) {
 		return;
 	}
 	foreach ( $fields as $key => $field ) {
+		if ( 'checks' === $field[1] && isset( $_POST[ $key ] ) && is_array( $_POST[ $key ] ) ) {
+			$chosen = array_intersect( array_keys( $field[3] ), array_map( 'sanitize_key', wp_unslash( $_POST[ $key ] ) ) );
+			update_post_meta( $post_id, $key, implode( ',', $chosen ) );
+			continue;
+		}
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			continue;
 		}
 		$raw   = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- cleaned on the next line.
-		$value = 'url' === $field[1] ? esc_url_raw( $raw, array( 'http', 'https' ) ) : sanitize_text_field( $raw );
+		$value = match ( $field[1] ) {
+			'url'      => esc_url_raw( $raw, array( 'http', 'https' ) ),
+			'textarea' => sanitize_textarea_field( $raw ),
+			'month'    => preg_match( '/^\d{4}-(0[1-9]|1[0-2])$/', $raw ) ? $raw : '',
+			default    => sanitize_text_field( $raw ),
+		};
 		if ( 'select' === $field[1] && ! isset( $field[3][ $value ] ) ) {
 			continue;
 		}
@@ -128,3 +168,25 @@ add_action( 'pre_get_posts', function ( WP_Query $query ) {
 		$query->set( 'orderby', array( 'menu_order' => 'ASC', 'date' => 'DESC' ) );
 	}
 } );
+
+// Each skill belongs to one kind of work, chosen on the skill's own screen.
+function dominic_skill_group_field( $term ): void {
+	$value = $term instanceof WP_Term ? get_term_meta( $term->term_id, 'skill_group', true ) : 'marketing';
+	echo $term instanceof WP_Term ? '<tr class="form-field"><th scope="row"><label for="skill_group">Kind of work</label></th><td>' : '<div class="form-field"><label for="skill_group">Kind of work</label>';
+	echo '<select id="skill_group" name="skill_group">';
+	foreach ( dominic_groups() as $group => $label ) {
+		printf( '<option value="%s"%s>%s</option>', esc_attr( $group ), selected( $value, $group, false ), esc_html( $label ) );
+	}
+	echo '</select>' . ( $term instanceof WP_Term ? '</td></tr>' : '</div>' );
+}
+add_action( 'skill_add_form_fields', 'dominic_skill_group_field' );
+add_action( 'skill_edit_form_fields', 'dominic_skill_group_field' );
+function dominic_save_skill_group( int $term_id ): void {
+	// WordPress has already checked the nonce and permission for its own term forms.
+	$group = isset( $_POST['skill_group'] ) && is_string( $_POST['skill_group'] ) ? sanitize_key( wp_unslash( $_POST['skill_group'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( dominic_groups()[ $group ] ) && current_user_can( 'manage_categories' ) ) {
+		update_term_meta( $term_id, 'skill_group', $group );
+	}
+}
+add_action( 'created_skill', 'dominic_save_skill_group' );
+add_action( 'edited_skill', 'dominic_save_skill_group' );

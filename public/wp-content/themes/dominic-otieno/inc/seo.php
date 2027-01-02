@@ -47,12 +47,13 @@ add_action( 'wp_head', function () {
 			'@context' => 'https://schema.org',
 			'@type'    => 'Person',
 			'name'     => get_bloginfo( 'name' ),
-			'jobTitle' => 'Digital marketing strategist',
+			'jobTitle' => 'Marketing strategist and web developer',
 			'url'      => home_url( '/' ),
+			'knowsAbout' => wp_list_pluck( dominic_skills(), 'name' ),
 			'image'    => get_theme_file_uri( 'assets/img/portrait-906.webp' ),
 			'address'  => array( '@type' => 'PostalAddress', 'addressLocality' => 'Nairobi', 'addressCountry' => 'KE' ),
 			'alumniOf' => array( '@type' => 'CollegeOrUniversity', 'name' => 'Zetech University' ),
-			'sameAs'   => array_values( array_filter( array( dominic_setting( 'linkedin' ), dominic_setting( 'instagram' ), dominic_setting( 'x' ) ) ) ),
+			'sameAs'   => array_values( array_filter( array( dominic_setting( 'linkedin' ), dominic_setting( 'github' ) ) ) ),
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $person, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON, with tags encoded.
 	}
@@ -61,7 +62,7 @@ add_action( 'wp_head', function () {
 // The homepage title says what you do, not only your name.
 add_filter( 'document_title_parts', function ( array $parts ): array {
 	if ( is_front_page() ) {
-		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'Digital marketing strategist in Nairobi' );
+		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'Marketing strategist and web developer in Nairobi' );
 	}
 	if ( is_post_type_archive( 'project' ) ) {
 		$parts['title'] = 'Selected work';

@@ -1,0 +1,55 @@
+/* Styles for the A4 portfolio only. */
+/* Separate weights, because PDF readers handle them better than one variable font. */
+@font-face { font-family: Raleway; src: url("../fonts/print-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: Raleway; src: url("../fonts/print-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: Raleway; src: url("../fonts/print-800.woff2") format("woff2"); font-weight: 800; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 500 10.5pt/1.5 Raleway, sans-serif; font-feature-settings: "lnum"; color: #110f0d; background: #fff; }
+.sheet { position: relative; width: 210mm; height: 297mm; padding: 16mm 17mm 20mm; break-after: page; overflow: hidden; margin: 0 auto; }
+.sheet:last-child { break-after: auto; }
+h1 { font-size: 31pt; line-height: 1.08; letter-spacing: -.025em; font-weight: 800; }
+h2 { font-size: 20pt; line-height: 1.2; letter-spacing: -.015em; font-weight: 800; margin-bottom: 4mm; }
+h3 { font-size: 13pt; line-height: 1.25; font-weight: 800; }
+a { color: #3c4ca8; }
+ul { list-style: none; }
+.red { color: #c4161b; }
+.blue { color: #3c4ca8; }
+.soft { color: #4f5160; }
+footer { position: absolute; left: 17mm; right: 17mm; bottom: 10mm; display: flex; justify-content: space-between; color: #4f5160; font-size: 9.5pt; }
+.cover { display: flex; flex-direction: column; justify-content: space-between; }
+.name { display: flex; align-items: center; gap: 4mm; font-weight: 800; font-size: 14pt; }
+.name img { width: 13mm; }
+.cover__row { display: grid; grid-template-columns: 1fr 66mm; gap: 8mm; align-items: center; }
+.lead { font-size: 12.5pt; margin-top: 7mm; }
+.d { display: flex; gap: 2mm; height: 76mm; }
+.d i { width: 8mm; background: #ed1f24; }
+.d div { flex: 1; overflow: hidden; border-radius: 0 99mm 99mm 0; }
+.d img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5pt solid #110f0d; }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1mm; padding: 5mm 4mm 5mm 0; border-bottom: .5pt solid #c9ccdb; }
+.numbers dd { font-size: 19pt; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.numbers dt { line-height: 1.4; }
+.reach { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 8mm; font-weight: 700; }
+.chart__years { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-left: 56mm; font-size: 9.5pt; color: #4f5160; }
+.chart__years span { border-left: .5pt solid #c9ccdb; padding-left: 1mm; }
+.chart__row { display: grid; grid-template-columns: 56mm 1fr; align-items: center; border-top: .5pt solid #dcdee8; font-weight: 700; padding-block: 2.4mm; }
+.chart__row div { position: relative; height: 4.4mm; }
+.chart__row i { position: absolute; inset-block: 0; min-width: 2.5mm; border-radius: 0 9mm 9mm 0; background: #ed1f24; }
+.chart__row .is-blue { background: #3c4ca8; }
+.chart__row .both { background: linear-gradient(90deg, #ed1f24 50%, #3c4ca8 50%); }
+.chart { margin-bottom: 12mm; }
+.roles article { display: grid; grid-template-columns: 34mm 1fr; padding-block: 4.2mm; border-top: .5pt solid #c9ccdb; line-height: 1.42; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; margin-block: 4mm 9mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.rule { padding-bottom: 1.5mm; border-bottom: 2pt solid #3c4ca8; }
+.rule--red { border-color: #ed1f24; }
+.three li { padding-block: 1.1mm; border-bottom: .5pt solid #dcdee8; line-height: 1.4; }
+.count li { display: flex; justify-content: space-between; }
+.work { display: grid; grid-template-columns: 72mm 1fr; gap: 8mm; padding-block: 5mm; border-top: .5pt solid #c9ccdb; align-items: start; line-height: 1.45; }
+.work img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.work div { display: grid; gap: 1.1mm; }
+@media screen { body { background: #dcdee8; } .sheet { background: #fff; margin-block: 8mm; } }
+.markets li { display: grid; grid-template-columns: 50mm 1fr; padding-block: 1.6mm; border-top: .5pt solid #dcdee8; }
+.markets { margin-bottom: 10mm; }
