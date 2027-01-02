@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 $roles    = dominic_roles();
 $skills   = dominic_skills();
-$projects = dominic_items( 'project' );
+$projects = array_values( array_filter( dominic_items( 'project' ), fn( $post ) => ! dominic_is_sample( $post->ID ) ) );
 $first    = intdiv( min( array_column( $roles, 'from' ) ), 12 );
 $last     = (int) wp_date( 'Y' ) + 1;
 $span     = ( $last - $first ) * 12;
@@ -60,20 +60,26 @@ $foot     = static function () use ( $short ): void {
 	<ul class="markets">
 		<?php foreach ( dominic_rows( dominic_setting( 'markets' ), 3 ) as $row ) : ?><li><strong><?php echo esc_html( $row[1] ); ?></strong><span><?php echo esc_html( $row[2] ); ?></span></li><?php endforeach; ?>
 	</ul>
-	<h2>Certificates</h2>
-	<?php foreach ( dominic_rows( dominic_setting( 'certificates' ), 2 ) as $row ) : ?><p><strong><?php echo esc_html( $row[0] ); ?></strong>, <?php echo esc_html( $row[1] ); ?></p><?php endforeach; ?>
 	<?php $foot(); ?>
 </section>
 
+<?php foreach ( array_chunk( $roles, 6 ) as $page => $group ) : ?>
 <section class="sheet">
-	<h2>Experience and education</h2>
+	<?php if ( 0 === $page ) : ?><h2>Experience and education</h2><?php endif; ?>
 	<div class="roles">
-		<?php foreach ( $roles as $role ) : ?>
+		<?php foreach ( $group as $role ) : ?>
 			<article><p class="soft"><?php echo esc_html( $role['dates'] ); ?></p><div><h3><?php echo esc_html( $role['name'] ); ?></h3><p><strong><?php echo esc_html( $role['title'] ); ?></strong></p><?php if ( $role['result'] ) : ?><p class="red"><strong><?php echo esc_html( $role['result'] ); ?></strong></p><?php endif; ?><p><?php echo esc_html( $role['text'] ); ?></p></div></article>
 		<?php endforeach; ?>
 	</div>
+	<?php if ( 1 === $page ) : ?>
+	<h2>Courses and certificates</h2>
+	<?php foreach ( dominic_rows( dominic_setting( 'certificates' ), 2 ) as $row ) : ?><p><strong><?php echo esc_html( $row[0] ); ?></strong>, <?php echo esc_html( $row[1] ); ?></p><?php endforeach; ?>
+	<h2>Tools and stack</h2>
+	<?php foreach ( dominic_rows( dominic_setting( 'tools' ), 2 ) as $row ) : ?><p><strong><?php echo esc_html( $row[0] ); ?></strong>: <?php echo esc_html( $row[1] ); ?></p><?php endforeach; ?>
+	<?php endif; ?>
 	<?php $foot(); ?>
 </section>
+<?php endforeach; ?>
 
 <section class="sheet">
 	<h2>Skills, with proof</h2>
@@ -106,12 +112,20 @@ $foot     = static function () use ( $short ): void {
 			$used = wp_get_post_terms( $project->ID, 'skill', array( 'fields' => 'names' ) );
 			?>
 			<article class="work">
-				<?php echo get_the_post_thumbnail( $project, 'large', array( 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php
+				$numbers = dominic_rows( (string) get_post_meta( $project->ID, 'project_numbers', true ), 2 );
+				if ( has_post_thumbnail( $project ) || ! $numbers ) {
+					echo get_the_post_thumbnail( $project, 'large', array( 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+				} else {
+					$main = array_shift( $numbers );
+					printf( '<p class="big"><strong>%s</strong><span>%s</span></p>', esc_html( $main[0] ), esc_html( $main[1] ) );
+				}
+				?>
 				<div>
 					<h3><?php echo esc_html( get_the_title( $project ) ); ?></h3>
 					<p><strong><?php echo esc_html( get_post_meta( $project->ID, 'project_role', true ) ); ?></strong></p>
 					<p><?php echo esc_html( get_the_excerpt( $project ) ); ?></p>
-					<?php foreach ( dominic_rows( (string) get_post_meta( $project->ID, 'project_numbers', true ), 2 ) as $row ) : ?><p><strong class="blue"><?php echo esc_html( $row[0] ); ?></strong> <?php echo esc_html( $row[1] ); ?></p><?php endforeach; ?>
+					<?php foreach ( array_slice( $numbers, 0, 3 ) as $row ) : ?><p><strong class="blue"><?php echo esc_html( $row[0] ); ?></strong> <?php echo esc_html( $row[1] ); ?></p><?php endforeach; ?>
 					<p class="soft"><?php echo esc_html( implode( ', ', is_array( $used ) ? $used : array() ) ); ?></p>
 					<?php foreach ( array_filter( array( $url, $code ) ) as $link ) : ?><p><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $short( $link ) ); ?></a></p><?php endforeach; ?>
 				</div>

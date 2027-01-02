@@ -19,13 +19,42 @@ add_action( 'init', function () {
 	) );
 } );
 
+/** The three reasons to write. "employ" is offered only while you're available. */
+function dominic_contact_types(): array {
+	$types = array(
+		'employ'  => array( 'Employ me', 'A full-time or contract role', 'Job opportunity' ),
+		'project' => array( 'Hire me for a project', 'A campaign, website or fix', 'Project request' ),
+		'general' => array( 'General inquiry', 'Questions, talks and partnerships', 'General inquiry' ),
+	);
+	if ( ! dominic_is_available() ) {
+		unset( $types['employ'] );
+	}
+	return $types;
+}
+
+/** Extra questions for each type. Name => array( type, label, kind, choices or hint ). */
+function dominic_contact_extras(): array {
+	return array(
+		'company'  => array( 'employ', 'Company', 'text', 'organization' ),
+		'position' => array( 'employ', 'Role', 'text', 'off' ),
+		'contract' => array( 'employ', 'Type of role', 'select', array( 'Full-time', 'Part-time', 'Contract', 'Internship or trial' ) ),
+		'place'    => array( 'employ', 'Where', 'select', array( 'Remote', 'Hybrid', 'On-site in Nairobi', 'On-site elsewhere' ) ),
+		'advert'   => array( 'employ', 'Link to the job description (optional)', 'url', 'off' ),
+		'needs'    => array( 'project', 'What do you need? Choose any that fit', 'checks', array( 'Marketing campaign', 'SEO and content', 'Social media', 'Website or web app', 'IT support', 'Not sure yet' ) ),
+		'budget'   => array( 'project', 'Budget', 'select', array( 'Under KES 50,000', 'KES 50,000 to 150,000', 'KES 150,000 to 500,000', 'Over KES 500,000', 'Not sure yet' ) ),
+		'start'    => array( 'project', 'When would you like to start?', 'select', array( 'As soon as possible', 'Within a month', 'In one to three months', 'Just exploring' ) ),
+	);
+}
+
 add_filter( 'manage_contact_message_posts_columns', function ( array $columns ): array {
-	return array( 'cb' => $columns['cb'], 'title' => 'From', 'sender' => 'Email', 'emailed' => 'Emailed to you', 'date' => $columns['date'] );
+	return array( 'cb' => $columns['cb'], 'title' => 'From', 'kind' => 'About', 'sender' => 'Email', 'emailed' => 'Emailed to you', 'date' => $columns['date'] );
 } );
 add_action( 'manage_contact_message_posts_custom_column', function ( string $column, int $post_id ) {
 	if ( 'sender' === $column ) {
 		$email = (string) get_post_meta( $post_id, 'sender_email', true );
 		printf( '<a href="%s">%s</a>', esc_url( 'mailto:' . $email ), esc_html( $email ) );
+	} elseif ( 'kind' === $column ) {
+		echo esc_html( (string) get_post_meta( $post_id, 'kind', true ) );
 	} elseif ( 'emailed' === $column ) {
 		echo get_post_meta( $post_id, 'emailed', true ) ? 'Yes' : 'No, read it here';
 	}
@@ -35,6 +64,8 @@ function dominic_contact_notices(): array {
 	return array(
 		'sent'    => 'Thank you. Your message has been sent, and I’ll reply by email.',
 		'missing' => 'Please fill in your name, a valid email address and a message.',
+		'consent' => 'Please tick the box to let me store your details, so I can reply. Everything you typed is still here.',
+		'answer'  => 'That answer wasn’t right. Here’s a new question, and everything else you typed is still here.',
 		'expired' => 'This page was open for too long. Your message is still here, so please send it again.',
 		'busy'    => 'You’ve sent several messages already. Please try again in an hour, or email me directly.',
 		'failed'  => 'Your message couldn’t be sent. Please email or WhatsApp me instead.',
@@ -54,7 +85,7 @@ function dominic_contact_redirect( string $result, array $values = array() ): ne
 }
 
 function dominic_contact_draft(): array {
-	$empty = array( 'name' => '', 'email' => '', 'message' => '' );
+	$empty = array( 'name' => '', 'email' => '', 'message' => '', 'type' => '', 'needs' => array() ) + array_fill_keys( array_keys( dominic_contact_extras() ), '' );
 	$key   = isset( $_GET['draft'] ) && is_string( $_GET['draft'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', wp_unslash( $_GET['draft'] ) ) : ''; // phpcs:ignore WordPress.Security -- read only, letters and digits only.
 	$draft = $key ? get_transient( "dominic_draft_$key" ) : false;
 	return is_array( $draft ) ? $draft + $empty : $empty;
@@ -66,7 +97,28 @@ function dominic_handle_contact(): never {
 		'name'    => mb_substr( sanitize_text_field( $field( 'sender_name' ) ), 0, 100 ),
 		'email'   => sanitize_email( $field( 'sender_email' ) ),
 		'message' => mb_substr( sanitize_textarea_field( $field( 'sender_message' ) ), 0, 5000 ),
+		'type'    => isset( dominic_contact_types()[ $field( 'type' ) ] ) ? $field( 'type' ) : 'general',
 	);
+	$details = array();
+	foreach ( dominic_contact_extras() as $key => $extra ) {
+		if ( $extra[0] !== $values['type'] ) {
+			continue;
+		}
+		if ( 'checks' === $extra[2] ) {
+			$chosen         = isset( $_POST[ $key ] ) && is_array( $_POST[ $key ] ) ? array_map( 'strval', array_filter( wp_unslash( $_POST[ $key ] ), 'is_scalar' ) ) : array(); // phpcs:ignore WordPress.Security -- only values from our own list are kept, and the nonce is checked below.
+			$values[ $key ] = array_values( array_intersect( $extra[3], $chosen ) );
+			$text           = implode( ', ', $values[ $key ] );
+		} elseif ( 'select' === $extra[2] ) {
+			$values[ $key ] = in_array( $field( $key ), $extra[3], true ) ? $field( $key ) : '';
+			$text           = $values[ $key ];
+		} else {
+			$values[ $key ] = 'url' === $extra[2] ? esc_url_raw( $field( $key ), array( 'http', 'https' ) ) : mb_substr( sanitize_text_field( $field( $key ) ), 0, 150 );
+			$text           = $values[ $key ];
+		}
+		if ( '' !== $text ) {
+			$details[] = preg_replace( '/( \(optional\)|\?.*)$/', '', $extra[1] ) . ': ' . $text;
+		}
+	}
 
 	// Spam checks: a hidden field that people never see, and a form filled in faster than anyone can type.
 	$started = absint( $field( 'started' ) );
@@ -79,6 +131,12 @@ function dominic_handle_contact(): never {
 	if ( '' === $values['name'] || ! is_email( $values['email'] ) || '' === trim( $values['message'] ) ) {
 		dominic_contact_redirect( 'missing', $values );
 	}
+	if ( '1' !== $field( 'consent' ) ) {
+		dominic_contact_redirect( 'consent', $values );
+	}
+	if ( ! dominic_check_answer( $field( 'question' ), $field( 'answer' ) ) ) {
+		dominic_contact_redirect( 'answer', $values );
+	}
 
 	// Five messages an hour from one address. The address is stored only as a one-way hash.
 	$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
@@ -89,18 +147,20 @@ function dominic_handle_contact(): never {
 	}
 	set_transient( $limit, $count + 1, HOUR_IN_SECONDS );
 
-	$id = wp_insert_post( wp_slash( array(
+	$kind = dominic_contact_types()[ $values['type'] ][2];
+	$body = ( $details ? implode( "\n", $details ) . "\n\n" : '' ) . $values['message'];
+	$id   = wp_insert_post( wp_slash( array(
 		'post_type'    => 'contact_message',
 		'post_status'  => 'private',
 		'post_title'   => $values['name'],
-		'post_content' => $values['message'],
-		'meta_input'   => array( 'sender_email' => $values['email'] ),
+		'post_content' => $body,
+		'meta_input'   => array( 'sender_email' => $values['email'], 'kind' => $kind, 'consent' => current_time( 'mysql', true ) . ' UTC' ),
 	) ) );
 
 	$emailed = wp_mail(
 		dominic_setting( 'email' ),
-		sprintf( 'Website message from %s', $values['name'] ),
-		"Name: {$values['name']}\nEmail: {$values['email']}\n\n{$values['message']}\n",
+		sprintf( '%s from %s', $kind, $values['name'] ),
+		"Name: {$values['name']}\nEmail: {$values['email']}\n$body\n",
 		array( 'Reply-To: ' . $values['email'] )
 	);
 	if ( $id && $emailed ) {

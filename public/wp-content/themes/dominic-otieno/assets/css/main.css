@@ -224,14 +224,13 @@ main:focus { outline: none; }
 .scores p { color: var(--ink-soft); font-size: 16px; }
 
 @media (min-width: 700px) {
-	.numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.markets { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
 	.intro { grid-column: 1; }
 	.board { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 48px); }
 	.numbers, .board__main, .board__side { grid-column: 1 / -1; }
 }
 @media (min-width: 1280px) {
-	.numbers { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 	.board { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 	.intro { grid-column: span 8; padding-right: 40px; }
 	.portrait { grid-column: span 4; justify-self: end; width: 100%; max-width: 400px; }
@@ -309,6 +308,12 @@ main:focus { outline: none; }
 .project__title a { text-decoration: none; background: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%) 0 100% / 0 3px no-repeat; padding-bottom: 3px; }
 .project:hover .project__title a, .project__title a:focus-visible { background-size: 100% 3px; }
 .project__title a::after { content: ""; position: absolute; inset: 0; } /* Makes the whole card clickable. */
+.project__cover { display: grid; align-content: end; gap: 6px; aspect-ratio: 16 / 10; padding: 24px 44px 24px 24px; margin: 16px 16px 0 0; border-radius: var(--d); background: var(--red-fill); color: var(--white); }
+.project__cover strong { font-size: clamp(40px, 3.8vw, 58px); line-height: 1; letter-spacing: -.03em; }
+.project__cover span { max-width: 15em; font-weight: 600; line-height: 1.35; }
+.project__cover--sample { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.sample-label { justify-self: start; align-self: start; padding: 4px 16px 4px 10px; border-radius: var(--d); background: #ffd84d; color: #110f0d !important; font-size: 15px !important; font-weight: 700; }
+.work__more { margin-top: 24px; }
 .project__words .project__number { margin-top: auto; padding-top: 12px; }
 .project__number strong { color: var(--blue-text); font-size: 18px; }
 
@@ -324,22 +329,68 @@ main:focus { outline: none; }
 .certificates li { display: grid; padding-block: 12px; border-top: 1px solid var(--line); }
 .certificates span { color: var(--ink-soft); font-size: 16px; }
 @media (min-width: 900px) { .about { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
-.contact__row { display: grid; gap: 40px 64px; }
-.contact__words { display: grid; gap: 20px; align-content: start; }
-.contact__words h2 { font-size: clamp(32px, 3.6vw, 52px); }
-.contact__words p { max-width: 32em; color: var(--ink-soft); }
+.about__tools { grid-column: 1 / -1; }
+.about__tools dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px 40px; }
+.about__tools div { border-top: 1px solid var(--line); padding-top: 12px; }
+.about__tools dt { font-weight: 800; }
+.about__tools dd { color: var(--ink-soft); }
+
+/* The left side and the accents change colour with the chosen reason. */
+.contact { --tone: var(--blue-fill); position: relative; z-index: 10; display: grid; background: var(--panel); border: 1px solid var(--line); }
+.contact:has([value="employ"]:checked) { --tone: var(--red-fill); }
+.contact:has([value="general"]:checked) { --tone: light-dark(#110f0d, #4a4e63); }
+.contact__words { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 20px; align-content: start; padding: clamp(28px, 3.4vw, 56px) var(--pad); background: var(--tone); color: var(--white); }
+.contact__words::before, .contact__words::after { content: ""; position: absolute; z-index: -1; bottom: -40px; height: 300px; border: 26px solid #fff; opacity: .09; }
+.contact__words::before { right: 226px; width: 0; border-width: 0 0 0 40px; }
+.contact__words::after { right: -50px; width: 250px; border-radius: var(--d); }
+.contact__words h2 { font-size: clamp(32px, 3.3vw, 50px); }
+.contact__words p { max-width: 30em; }
 .contact__links { font-size: 18px; font-weight: 700; }
 .contact__links a { display: inline-block; padding-block: 8px; text-underline-offset: 5px; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
-.contact__links a:hover { text-decoration-color: var(--red); }
-.contact__form { display: grid; gap: 18px; align-content: start; justify-items: start; }
-.contact__form p { display: grid; gap: 6px; width: 100%; }
-.contact__form label { font-weight: 700; }
-.contact__form input, .contact__form textarea { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid light-dark(#8a8d9d, #6b6f82); border-radius: 0; background: var(--ground); color: var(--ink); font: inherit; }
+.contact__links a:hover { text-decoration-thickness: 4px; }
+.contact__words :focus-visible { outline-color: var(--white); }
+.status { justify-self: start; padding: 7px 20px 7px 14px; border-radius: var(--d); background: var(--white); color: #110f0d; font-weight: 700; font-size: 16px; }
+.status--open::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #16803c; }
+
+.contact__form { display: grid; gap: 22px; align-content: start; padding: clamp(24px, 3vw, 48px) var(--pad); }
+.contact__form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.contact__form p { display: grid; gap: 6px; }
+.contact__form label, .contact__form legend { font-weight: 700; }
+.contact__form legend { padding: 0; margin-bottom: 10px; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px; }
+.kind { position: relative; cursor: pointer; }
+.kind input, .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kind span { display: grid; gap: 4px; align-content: center; height: 100%; min-height: 92px; padding: 14px 30px 14px 16px; border-radius: 0 46px 46px 0; box-shadow: inset 0 0 0 2px var(--line); line-height: 1.3; }
+.kind strong { font-size: 18px; }
+.kind small { font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+.kind:hover span { box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.kind input:checked + span { background: var(--tone); color: var(--white); box-shadow: none; }
+.kind input:checked + span small { color: var(--white); }
+.kind input:focus-visible + span, .chips input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.contact:has([value="general"]:checked) .kind--general span { box-shadow: inset 0 0 0 2px var(--line); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 20px 16px; }
+.wide { grid-column: 1 / -1; }
+.only { padding: 20px; background: var(--sunk); border-radius: 0 46px 46px 0; }
+.contact:has([name="type"]:checked) .only { display: none; }
+.contact:has([value="employ"]:checked) .only--employ, .contact:has([value="project"]:checked) .only--project { display: grid; }
+.contact__form :is(input[type="text"], input[type="email"], input[type="url"], select, textarea) { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid light-dark(#8a8d9d, #6b6f82); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; }
+.contact__form :is(input, select, textarea)::placeholder { color: var(--ink-soft); }
 .contact__form textarea { resize: vertical; }
+.chips label { position: relative; display: inline-block; margin: 0 6px 8px 0; cursor: pointer; }
+.chips span { display: block; padding: 9px 20px 9px 14px; border-radius: var(--d); background: var(--panel); box-shadow: inset 0 0 0 1px light-dark(#8a8d9d, #6b6f82); font-weight: 600; font-size: 16px; }
+.chips input:checked + span { background: var(--tone); color: var(--white); box-shadow: none; }
+.quiz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: start; }
+.quiz p { width: 100%; }
+.quiz label strong { display: block; font-size: 21px; }
+.quiz__new { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.contact__form .consent label { display: grid; grid-template-columns: 26px 1fr; gap: 12px; font-weight: 500; line-height: 1.5; }
+.consent input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--blue-fill); }
+.contact__form .button { justify-self: start; background: var(--tone); }
+.contact:has([value="project"]:checked) .button::before { background: var(--red-fill); }
 .contact__form .trap { position: absolute; left: -9999px; width: 1px; }
 .contact__form .notice { padding: 14px 18px; background: var(--blue-fill); color: var(--white); font-weight: 700; }
 .contact__form .notice--problem { background: var(--red-fill); }
-@media (min-width: 900px) { .contact__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); } }
 
 /* 11. Inner pages -------------------------------------------------------- */
 .page, .case { display: grid; gap: clamp(24px, 3vw, 40px); align-content: start; padding-block: clamp(24px, 3.4vw, 52px); min-height: 70vh; max-width: 1180px; }
@@ -379,6 +430,8 @@ main:focus { outline: none; }
 	.button, .tool, .side__nav a, .lens a { transition: background-color .25s, color .25s, box-shadow .25s; }
 	.side__nav a::before { transition: transform .3s var(--ease); }
 	.to-top { transition: opacity .3s, transform .4s var(--ease), visibility .3s, background-color .25s; }
+	.contact__words, .kind span, .chips span, .contact__form .button { transition: background-color .35s, color .25s, box-shadow .25s; }
+	.contact:has([value="employ"]:checked) .only--employ, .contact:has([value="project"]:checked) .only--project { animation: settle .4s var(--ease); }
 	.offer summary::after { transition: transform .3s var(--ease); }
 	.chart__bar { transition: opacity .25s; }
 	.map path { transition: stroke .3s; }

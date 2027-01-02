@@ -59,11 +59,17 @@ function dominic_roles(): array {
 			'dates'  => substr( $start, 0, 4 ) === substr( $end, 0, 4 )
 				? wp_date( 'M', strtotime( "$start-15" ) ) . ' – ' . wp_date( 'M Y', strtotime( "$end-15" ) )
 				: substr( $start, 0, 4 ) . ' – ' . ( $end ? substr( $end, 0, 4 ) : __( 'present', 'dominic-otieno' ) ),
-			'length' => trim( ( $years ? sprintf( _n( '%d year', '%d years', $years, 'dominic-otieno' ), $years ) : '' ) . ( $months && $years < 2 ? ' ' . sprintf( _n( '%d month', '%d months', $months, 'dominic-otieno' ), $months ) : '' ) ),
+			// A job that started in the last few months shows its start date and no length.
+			'length' => '' === $end && $length < 6 ? '' : trim( ( $years ? sprintf( _n( '%d year', '%d years', $years, 'dominic-otieno' ), $years ) : '' ) . ( $months && $years < 2 ? ' ' . sprintf( _n( '%d month', '%d months', $months, 'dominic-otieno' ), $months ) : '' ) ),
 			'skills' => wp_get_post_terms( $post->ID, 'skill', array( 'fields' => 'names' ) ),
 		);
 	}
 	return $roles;
+}
+
+/** Sample plans show how I think. They are always labelled and never counted as experience. */
+function dominic_is_sample( int $post_id ): bool {
+	return 'sample' === get_post_meta( $post_id, 'project_sample', true );
 }
 
 /** Full years since the first marketing job. */
@@ -87,6 +93,9 @@ function dominic_skills(): array {
 		$skills[ $term->term_id ] = array( 'id' => $term->term_id, 'name' => $term->name, 'group' => isset( dominic_groups()[ $group ] ) ? $group : 'marketing', 'used' => array() );
 	}
 	foreach ( array_merge( dominic_items( 'project' ), dominic_items( 'role' ) ) as $post ) {
+		if ( dominic_is_sample( $post->ID ) ) {
+			continue;
+		}
 		$title  = get_the_title( $post );
 		$is_job = 'role' === $post->post_type;
 		foreach ( wp_get_post_terms( $post->ID, 'skill', array( 'fields' => 'ids' ) ) as $term_id ) {

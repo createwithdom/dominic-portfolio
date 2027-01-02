@@ -58,6 +58,27 @@
 		window.addEventListener( 'load', () => window.setTimeout( () => notice.focus( { preventScroll: true } ), 50 ) );
 	}
 
+	/* A different quick question, without reloading the form. */
+	const another = one( '.quiz__new' );
+	if ( another ) {
+		another.hidden = false;
+		another.addEventListener( 'click', async () => {
+			try {
+				let text, token;
+				for ( let tries = 0; tries < 5 && ( ! text || text === one( '#question-text' ).textContent ); tries++ ) {
+					const reply = await fetch( another.dataset.question, { cache: 'no-store' } );
+					( { text, token } = await reply.json() );
+				}
+				one( '#question-text' ).textContent = text;
+				one( '#question-token' ).value = token;
+				one( '#answer' ).value = '';
+				one( '#answer' ).focus();
+			} catch {
+				another.hidden = true;
+			}
+		} );
+	}
+
 	/* Groups of buttons where one is chosen. */
 	const choose = ( buttons, chosen ) => buttons.forEach( ( button ) => button.setAttribute( 'aria-pressed', button === chosen ) );
 
@@ -115,6 +136,28 @@
 		}
 	} ) );
 
+	/* Long project lists start with nine, and a button shows the rest. */
+	const more = one( '.work__more' );
+	const phone = window.matchMedia( '(max-width: 699px)' );
+	let showAll = false;
+	const trimWork = () => {
+		if ( ! more ) {
+			return;
+		}
+		const cards = all( '.home .project' ).filter( ( card ) => ! card.hidden );
+		const limit = showAll || phone.matches ? cards.length : 9;
+		cards.forEach( ( card, i ) => ( card.style.display = i < limit ? '' : 'none' ) );
+		more.hidden = cards.length <= limit;
+		more.firstElementChild.textContent = `Show all ${ cards.length } pieces of work`;
+		return cards[ 9 ];
+	};
+	more?.addEventListener( 'click', () => {
+		showAll = true;
+		trimWork()?.querySelector( 'a' ).focus( { preventScroll: true } );
+	} );
+	phone.addEventListener( 'change', trimWork );
+	trimWork();
+
 	/* Role switch: show what matters for one kind of job, and keep it in the address so it can be shared. */
 	const lenses = all( '[data-lens]' );
 	const status = one( '#lens-status' );
@@ -122,6 +165,8 @@
 		lenses.forEach( ( link ) => ( link.dataset.lens === lens ? link.setAttribute( 'aria-current', 'true' ) : link.removeAttribute( 'aria-current' ) ) );
 		all( '[data-view]' ).forEach( ( part ) => ( part.hidden = part.dataset.view !== lens ) );
 		all( '[data-groups]' ).forEach( ( part ) => ( part.hidden = lens !== 'all' && ! part.dataset.groups.split( ' ' ).includes( lens ) ) );
+		showAll = false;
+		trimWork();
 		all( '.offer' ).forEach( ( offer ) => ( offer.open = offer.dataset.groups === ( lens === 'all' ? 'marketing' : lens ) ) );
 		const firstRole = roleButtons.find( ( button ) => ! button.closest( '[hidden]' ) );
 		const firstSkill = skillButtons.find( ( button ) => ! button.closest( '[hidden]' ) );
