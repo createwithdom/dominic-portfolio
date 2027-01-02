@@ -47,12 +47,15 @@ function dominic_contact_extras(): array {
 }
 
 add_filter( 'manage_contact_message_posts_columns', function ( array $columns ): array {
-	return array( 'cb' => $columns['cb'], 'title' => 'From', 'kind' => 'About', 'sender' => 'Email', 'emailed' => 'Emailed to you', 'date' => $columns['date'] );
+	return array( 'cb' => $columns['cb'], 'title' => 'From', 'kind' => 'About', 'sender' => 'Email', 'phone' => 'Phone', 'emailed' => 'Emailed to you', 'date' => $columns['date'] );
 } );
 add_action( 'manage_contact_message_posts_custom_column', function ( string $column, int $post_id ) {
 	if ( 'sender' === $column ) {
 		$email = (string) get_post_meta( $post_id, 'sender_email', true );
 		printf( '<a href="%s">%s</a>', esc_url( 'mailto:' . $email ), esc_html( $email ) );
+	} elseif ( 'phone' === $column ) {
+		$phone = (string) get_post_meta( $post_id, 'sender_phone', true );
+		printf( '<a href="%s">%s</a>', esc_url( 'tel:' . preg_replace( '/[^0-9+]/', '', $phone ) ), esc_html( $phone ) );
 	} elseif ( 'kind' === $column ) {
 		echo esc_html( (string) get_post_meta( $post_id, 'kind', true ) );
 	} elseif ( 'emailed' === $column ) {
@@ -64,6 +67,7 @@ function dominic_contact_notices(): array {
 	return array(
 		'sent'    => 'Thank you. Your message has been sent, and I’ll reply by email.',
 		'missing' => 'Please fill in your name, a valid email address and a message.',
+		'phone'   => 'That phone number looks too short. Please check it, or leave it empty. Everything else you typed is still here.',
 		'consent' => 'Please tick the box to let me store your details, so I can reply. Everything you typed is still here.',
 		'answer'  => 'That answer wasn’t right. Here’s a new question, and everything else you typed is still here.',
 		'expired' => 'This page was open for too long. Your message is still here, so please send it again.',
@@ -85,7 +89,7 @@ function dominic_contact_redirect( string $result, array $values = array() ): ne
 }
 
 function dominic_contact_draft(): array {
-	$empty = array( 'name' => '', 'email' => '', 'message' => '', 'type' => '', 'needs' => array() ) + array_fill_keys( array_keys( dominic_contact_extras() ), '' );
+	$empty = array( 'name' => '', 'email' => '', 'phone' => '', 'message' => '', 'type' => '', 'needs' => array() ) + array_fill_keys( array_keys( dominic_contact_extras() ), '' );
 	$key   = isset( $_GET['draft'] ) && is_string( $_GET['draft'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', wp_unslash( $_GET['draft'] ) ) : ''; // phpcs:ignore WordPress.Security -- read only, letters and digits only.
 	$draft = $key ? get_transient( "dominic_draft_$key" ) : false;
 	return is_array( $draft ) ? $draft + $empty : $empty;
@@ -96,6 +100,7 @@ function dominic_handle_contact(): never {
 	$values = array(
 		'name'    => mb_substr( sanitize_text_field( $field( 'sender_name' ) ), 0, 100 ),
 		'email'   => sanitize_email( $field( 'sender_email' ) ),
+		'phone'   => mb_substr( trim( preg_replace( '/[^0-9+() -]/', '', $field( 'sender_phone' ) ) ), 0, 30 ),
 		'message' => mb_substr( sanitize_textarea_field( $field( 'sender_message' ) ), 0, 5000 ),
 		'type'    => isset( dominic_contact_types()[ $field( 'type' ) ] ) ? $field( 'type' ) : 'general',
 	);
@@ -131,6 +136,9 @@ function dominic_handle_contact(): never {
 	if ( '' === $values['name'] || ! is_email( $values['email'] ) || '' === trim( $values['message'] ) ) {
 		dominic_contact_redirect( 'missing', $values );
 	}
+	if ( '' !== trim( $field( 'sender_phone' ) ) && strlen( preg_replace( '/\D/', '', $values['phone'] ) ) < 7 ) {
+		dominic_contact_redirect( 'phone', $values );
+	}
 	if ( '1' !== $field( 'consent' ) ) {
 		dominic_contact_redirect( 'consent', $values );
 	}
@@ -154,13 +162,13 @@ function dominic_handle_contact(): never {
 		'post_status'  => 'private',
 		'post_title'   => $values['name'],
 		'post_content' => $body,
-		'meta_input'   => array( 'sender_email' => $values['email'], 'kind' => $kind, 'consent' => current_time( 'mysql', true ) . ' UTC' ),
+		'meta_input'   => array( 'sender_email' => $values['email'], 'sender_phone' => $values['phone'], 'kind' => $kind, 'consent' => current_time( 'mysql', true ) . ' UTC' ),
 	) ) );
 
 	$emailed = wp_mail(
 		dominic_setting( 'email' ),
 		sprintf( '%s from %s', $kind, $values['name'] ),
-		"Name: {$values['name']}\nEmail: {$values['email']}\n$body\n",
+		"Name: {$values['name']}\nEmail: {$values['email']}\n" . ( $values['phone'] ? "Phone: {$values['phone']}\n" : '' ) . "$body\n",
 		array( 'Reply-To: ' . $values['email'] )
 	);
 	if ( $id && $emailed ) {

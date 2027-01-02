@@ -373,7 +373,7 @@ main:focus { outline: none; }
 .only { padding: 20px; background: var(--sunk); border-radius: 0 46px 46px 0; }
 .contact:has([name="type"]:checked) .only { display: none; }
 .contact:has([value="employ"]:checked) .only--employ, .contact:has([value="project"]:checked) .only--project { display: grid; }
-.contact__form :is(input[type="text"], input[type="email"], input[type="url"], select, textarea) { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid light-dark(#8a8d9d, #6b6f82); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; }
+.contact__form :is(input[type="text"], input[type="email"], input[type="tel"], input[type="url"], select, textarea) { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid light-dark(#8a8d9d, #6b6f82); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; }
 .contact__form :is(input, select, textarea)::placeholder { color: var(--ink-soft); }
 .contact__form textarea { resize: vertical; }
 .chips label { position: relative; display: inline-block; margin: 0 6px 8px 0; cursor: pointer; }

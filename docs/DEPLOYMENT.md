@@ -74,7 +74,7 @@ define( 'WP_ENVIRONMENT_TYPE', 'production' );
 
 1. Open `https://dominic.co.ke/wp-admin/` and log in with your local username and password.
 2. **Users > Profile**: change the password straight away to a long new one.
-3. **Settings > Permalinks**: press **Save Changes**, even if nothing changed. This creates the rules that make project pages work.
+3. **Settings > Permalinks**: press **Save Changes**, even if nothing changed. This creates the rules that make project pages and browser caching work.
 4. **Settings > Reading**: make sure “Discourage search engines” is **not** ticked.
 5. **Settings > General**: check the administration email.
 
@@ -104,6 +104,7 @@ To change the address that receives messages, go to **Appearance > Customize > P
 
 - Open the homepage, one project, `/work/` and the PDF, on a phone as well.
 - Open `https://dominic.co.ke/?for=marketing`.
+- Delete the default “Hello world!” post and “Sample Page”, so they don’t show up in search.
 - Run Lighthouse on the live address, and update the scores on the homepage if they differ.
 - Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://dominic.co.ke/wp-sitemap.xml`.
 - In the cPanel account that holds `mactechdesignhub.co.ke` (a different server), use **Redirects** to send `dom.mactechdesignhub.co.ke` to `https://dominic.co.ke` permanently (301).

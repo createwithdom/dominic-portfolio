@@ -47,7 +47,7 @@ add_action( 'wp_head', function () {
 			'@context' => 'https://schema.org',
 			'@type'    => 'Person',
 			'name'     => get_bloginfo( 'name' ),
-			'jobTitle' => 'Growth marketer and web developer',
+			'jobTitle' => 'AI digital marketer and web developer',
 			'url'      => home_url( '/' ),
 			'knowsAbout' => wp_list_pluck( dominic_skills(), 'name' ),
 			'image'    => get_theme_file_uri( 'assets/img/portrait-906.webp' ),
@@ -62,13 +62,29 @@ add_action( 'wp_head', function () {
 // The homepage title says what you do, not only your name.
 add_filter( 'document_title_parts', function ( array $parts ): array {
 	if ( is_front_page() ) {
-		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'Growth marketer and web developer in Nairobi' );
+		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'AI digital marketing and web development' );
 	}
 	if ( is_post_type_archive( 'project' ) ) {
-		$parts['title'] = 'Selected work';
+		$parts['title'] = 'Marketing campaigns and websites';
+	}
+	// Project titles say what the work was, because few people search for a client's name.
+	$line = is_singular( 'project' ) ? (string) get_post_meta( get_queried_object_id(), 'project_skills', true ) : '';
+	if ( $line ) {
+		$parts['title'] .= ': ' . $line;
 	}
 	return $parts;
 } );
 
 // Keep login names out of the public sitemap.
 add_filter( 'wp_sitemaps_add_provider', fn( $provider, string $name ) => 'users' === $name ? false : $provider, 10, 2 );
+
+// Category, tag, author and date lists repeat other pages, so search engines can skip them.
+add_filter( 'wp_sitemaps_add_provider', fn( $provider, string $name ) => 'taxonomies' === $name ? false : $provider, 10, 2 );
+add_filter( 'wp_robots', function ( array $robots ): array {
+	if ( is_category() || is_tag() || is_author() || is_date() || is_search() || is_attachment() ) {
+		unset( $robots['index'] );
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+} );
