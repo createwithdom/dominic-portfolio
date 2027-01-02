@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 define( 'DOMINIC_VERSION', wp_get_theme( get_template() )->get( 'Version' ) );
 
-foreach ( array( 'setup', 'assets', 'content-types', 'settings', 'template-tags', 'portfolio-data', 'question', 'mail', 'updates', 'contact', 'availability', 'seo', 'print' ) as $dominic_file ) {
+foreach ( array( 'setup', 'assets', 'content-types', 'settings', 'template-tags', 'portfolio-data', 'question', 'mail', 'updates', 'caching', 'contact', 'availability', 'seo', 'print' ) as $dominic_file ) {
 	require get_theme_file_path( "inc/$dominic_file.php" );
 }
 

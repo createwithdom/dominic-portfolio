@@ -51,6 +51,8 @@ $privacy  = get_privacy_policy_url();
 			<input id="sender-name" name="sender_name" type="text" autocomplete="name" maxlength="100" required value="<?php echo esc_attr( $draft['name'] ); ?>"></p>
 			<p><label for="sender-email"><?php esc_html_e( 'Your email', 'dominic-otieno' ); ?></label>
 			<input id="sender-email" name="sender_email" type="email" autocomplete="email" required value="<?php echo esc_attr( $draft['email'] ); ?>"></p>
+			<p class="wide"><label for="sender-phone"><?php esc_html_e( 'Phone or WhatsApp (optional)', 'dominic-otieno' ); ?></label>
+			<input id="sender-phone" name="sender_phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+254 …" value="<?php echo esc_attr( $draft['phone'] ); ?>"></p>
 		</div>
 
 		<?php foreach ( array( 'employ', 'project' ) as $group ) : ?>
