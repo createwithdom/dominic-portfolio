@@ -47,7 +47,7 @@ add_action( 'wp_head', function () {
 			'@context' => 'https://schema.org',
 			'@type'    => 'Person',
 			'name'     => get_bloginfo( 'name' ),
-			'jobTitle' => 'Marketing strategist and web developer',
+			'jobTitle' => 'Growth marketer and web developer',
 			'url'      => home_url( '/' ),
 			'knowsAbout' => wp_list_pluck( dominic_skills(), 'name' ),
 			'image'    => get_theme_file_uri( 'assets/img/portrait-906.webp' ),
@@ -62,7 +62,7 @@ add_action( 'wp_head', function () {
 // The homepage title says what you do, not only your name.
 add_filter( 'document_title_parts', function ( array $parts ): array {
 	if ( is_front_page() ) {
-		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'Marketing strategist and web developer in Nairobi' );
+		return array( 'title' => get_bloginfo( 'name' ), 'tagline' => 'Growth marketer and web developer in Nairobi' );
 	}
 	if ( is_post_type_archive( 'project' ) ) {
 		$parts['title'] = 'Selected work';

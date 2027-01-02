@@ -16,6 +16,8 @@ ddev wp --path=/var/www/html/public portfolio seed       # adds the starting con
 ddev launch
 ```
 
+After pulling a new version, `portfolio seed --refresh` updates the starting content to match it. This replaces dashboard edits to those items, so skip it once you’ve made your own changes.
+
 Emails sent locally are caught by Mailpit: `ddev mailpit`.
 
 ## Where to edit content
@@ -29,6 +31,11 @@ Emails sent locally are caught by Mailpit: `ddev mailpit`.
 | Headlines, numbers, markets, certificates, test scores, portrait | Appearance > Customize > Portfolio > Homepage wording |
 | Email, phone, LinkedIn, GitHub and the PDF | Appearance > Customize > Portfolio > Contact details and links |
 | Messages from the contact form | Messages |
+| Whether “Employ me” is offered | The **Full-time** switch in the bar at the top of the site |
+| Tools and stack | Appearance > Customize > Portfolio > Homepage wording |
+| Privacy page | Pages > How your details are used |
+
+Tick **Sample work** on a project that isn’t real client work. It gets a clear label and stays out of the skill counts and the PDF.
 
 ## Links for job applications
 
@@ -59,11 +66,16 @@ Lower Order numbers appear first. Give each project a featured image, ideally 12
 | `inc/print.php`, `print-portfolio.php` | The A4 version used for the PDF |
 | `inc/settings.php` | Homepage wording and contact details |
 | `inc/contact.php` | Contact form, spam checks and saved messages |
+| `inc/question.php` | The quick question in the form. Add your own here |
+| `inc/availability.php` | The “Employ me” switch |
+| `inc/mail.php` | Sends email through your mailbox once `wp-config.php` has its details |
 | `inc/seo.php` | Descriptions, sharing tags and structured data |
 | `assets/css/main.css` | All styles. Colours for both themes are in section 1 and motion is in section 12 |
 | `assets/js/main.js` | Theme button, role switch, timeline, skills, map and reveals |
 
 ## Before going live
+
+Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for cPanel. Then:
 
 - Set up authenticated (SMTP) email on the host, then send a real message through the form.
 - If a page cache is used, keep its lifetime under 12 hours so the form's security token stays valid.

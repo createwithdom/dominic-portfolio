@@ -12,5 +12,6 @@
 *.sql
 *.sql.gz
 *.log
+/live-files.zip
 .DS_Store
 node_modules/

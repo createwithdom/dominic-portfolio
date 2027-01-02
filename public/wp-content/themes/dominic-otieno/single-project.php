@@ -15,6 +15,7 @@ while ( have_posts() ) :
 		<header class="case__head">
 			<p><a class="text-link" href="<?php echo esc_url( home_url( '/#work' ) ); ?>"><?php esc_html_e( 'All work', 'dominic-otieno' ); ?></a></p>
 			<h1><?php the_title(); ?></h1>
+			<?php if ( dominic_is_sample( get_the_ID() ) ) : ?><p class="sample-label"><?php esc_html_e( 'This is a sample plan for an imaginary company. The figures are targets and not results.', 'dominic-otieno' ); ?></p><?php endif; ?>
 			<p class="intro__text"><?php echo esc_html( get_the_excerpt() ); ?></p>
 		</header>
 		<?php if ( has_post_thumbnail() ) : ?>

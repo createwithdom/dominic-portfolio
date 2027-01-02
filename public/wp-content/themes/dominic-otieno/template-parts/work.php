@@ -17,4 +17,5 @@ if ( ! $projects ) {
 		}
 		?>
 	</div>
+	<button class="button button--line work__more" type="button" hidden><span><?php esc_html_e( 'Show all work', 'dominic-otieno' ); ?></span></button>
 </section>

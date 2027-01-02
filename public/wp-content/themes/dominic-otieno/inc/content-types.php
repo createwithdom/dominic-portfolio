@@ -72,6 +72,7 @@ function dominic_fields(): array {
 	return array(
 		'project' => array(
 			'project_groups'  => array( 'Show this project to people hiring for', 'checks', '', dominic_groups() ),
+			'project_sample'  => array( 'Sample work', 'checks', '', array( 'sample' => 'This is a sample plan, not client work. It gets a clear label and is left out of skill counts and the PDF.' ) ),
 			'project_role'    => array( 'My role', 'text', 'For example: Designer and developer' ),
 			'project_skills'  => array( 'Short line under the title', 'text', 'For example: Website for a solar and electronics shop' ),
 			'project_numbers' => array( 'Numbers', 'textarea', 'One per line, as: number | what it means. For example: 40% | more enquiries in three months' ),

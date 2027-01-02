@@ -47,9 +47,13 @@ footer { position: absolute; left: 17mm; right: 17mm; bottom: 10mm; display: fle
 .rule--red { border-color: #ed1f24; }
 .three li { padding-block: 1.1mm; border-bottom: .5pt solid #dcdee8; line-height: 1.4; }
 .count li { display: flex; justify-content: space-between; }
-.work { display: grid; grid-template-columns: 72mm 1fr; gap: 8mm; padding-block: 5mm; border-top: .5pt solid #c9ccdb; align-items: start; line-height: 1.45; }
+.work { display: grid; grid-template-columns: 72mm 1fr; gap: 8mm; padding-block: 4.4mm; border-top: .5pt solid #c9ccdb; align-items: start; line-height: 1.4; }
 .work img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-.work div { display: grid; gap: 1.1mm; }
+.work div { display: grid; gap: .8mm; }
 @media screen { body { background: #dcdee8; } .sheet { background: #fff; margin-block: 8mm; } }
 .markets li { display: grid; grid-template-columns: 50mm 1fr; padding-block: 1.6mm; border-top: .5pt solid #dcdee8; }
 .markets { margin-bottom: 10mm; }
+.work { min-height: 50mm; }
+.big { display: grid; align-content: center; gap: 1.5mm; aspect-ratio: 16 / 10; padding: 0 12mm 0 6mm; border-radius: 0 99mm 99mm 0; background: #cf181d; color: #fff; }
+.big strong { font-size: 24pt; line-height: 1; }
+.roles + h2, .sheet p + h2 { margin-top: 9mm; }

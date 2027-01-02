@@ -1,0 +1,30 @@
+# Sends the theme to the live server. It runs only when you press "Run workflow".
+# Setup is described in docs/DEPLOYMENT.md.
+name: Deploy theme
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check every PHP file for mistakes
+        run: find public/wp-content/themes/dominic-otieno -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Send changed files to the server over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: public/wp-content/themes/dominic-otieno/
